@@ -1,0 +1,35 @@
+name: 开发与测试 · Development
+description: 复现构建问题、改进启动器或提交对照结果。Share a reproducible finding.
+title: "[开发] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先看[协作任务](https://github.com/genanki/WispFerry/blob/main/CHALLENGES.md)。
+        请勿上传账号、个人路径、原始日志、游戏文件或网络抓包。
+        Please share sanitized observations or synthetic fixtures only.
+  - type: dropdown
+    id: category
+    attributes:
+      label: 方向 · Area
+      options:
+        - 构建与离线测试 · Build and offline tests
+        - 后台占用 · Session lifecycle
+        - 帧时间与画质 · Frame pacing
+        - 联机稳定性 · Online stability
+        - 其他 · Other
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: 硬件、系统、版本或提交号 · Hardware, OS and version
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 操作步骤、预期和实测结果 · Steps, expected and observed behavior
+      placeholder: 测试条件、持续时长、是否能重复。若做了对照，请指出改变了哪一项。
+    validations:
+      required: true

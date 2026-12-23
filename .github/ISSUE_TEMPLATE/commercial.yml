@@ -1,0 +1,29 @@
+name: 商用授权咨询 · Commercial licensing
+description: 讨论超出非商业许可的使用方式。Discuss a separate commercial license.
+title: "[商用咨询] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先看[许可范围](https://github.com/genanki/WispFerry/blob/main/COMMERCIAL.md)。提交后不会自动获得授权。
+        这里公开可见，请勿填写联系方式、合同、客户信息或商业机密。
+        This issue is public. Omit contact details, client names and confidential information.
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 计划使用哪些功能，怎么使用？ · Intended use and components
+      placeholder: 例如，在一款付费 Mac 工具内使用游戏库读取模块。
+    validations:
+      required: true
+  - type: dropdown
+    id: delivery
+    attributes:
+      label: 交付方式 · Distribution
+      options:
+        - 产品集成 · Product integration
+        - 分发修改版 · Modified distribution
+        - 内部使用 · Internal use
+        - 定制服务 · Custom service
+        - 尚未确定 · Exploring
+    validations:
+      required: true
