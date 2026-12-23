@@ -8,7 +8,7 @@ WispFerry brings the games you have installed through the Windows version of Ste
 
 **The [launcher source](Sources/) and [offline tests](Tests/) are available for noncommercial use.** The packaged app remains in invite-only beta. Third-party runtimes, games and personal-edition components are excluded.
 
-[Build and contribute](CONTRIBUTING.md) · [Help wanted](CHALLENGES.md) · [Commercial licensing](COMMERCIAL.md)
+[Build and contribute](CONTRIBUTING.md) · [Help wanted](CHALLENGES.md) · [Join the discussion](https://github.com/genanki/WispFerry/issues/2) · [Commercial licensing](COMMERCIAL.md)
 
 ![WispFerry Beta library showing Fallout 4 selected and The Binding of Isaac: Rebirth](media/library.jpg)
 

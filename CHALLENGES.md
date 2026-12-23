@@ -33,7 +33,7 @@
 
 固定分辨率、渲染比例、画质、帧率上限和测试路线，对照刚读档、10 分钟和 30 分钟。能采样的朋友请分别记录平均 FPS 和第 95 百分位帧时间（毫秒）。没有工具也可以说清卡顿从哪个动作开始、重进游戏后能否恢复。测试时不必为了数字好看调低画质。
 
-[提交实测结果或开发建议](https://github.com/genanki/WispFerry/issues/new?template=developer.yml) · [查看贡献指南](CONTRIBUTING.md) · [回到首页](README.md)
+[加入协作帖](https://github.com/genanki/WispFerry/issues/2) · [提交新的实测结果或开发建议](https://github.com/genanki/WispFerry/issues/new?template=developer.yml) · [查看贡献指南](CONTRIBUTING.md) · [回到首页](README.md)
 
 ## Help wanted
 

@@ -10,7 +10,7 @@
 
 **启动器核心源码已公开，欢迎一起改。** 这次放出的是 [Swift 启动器](Sources/)、[后台会话实验](Labs/SessionState.swift)和[离线测试](Tests/)。完整安装包仍在邀请内测，仓库不附带第三方运行时、游戏或个人版组件。
 
-[动手编译](CONTRIBUTING.md)　·　[目前卡在哪里](CHALLENGES.md)　·　[提交开发建议](https://github.com/genanki/WispFerry/issues/new?template=developer.yml)　·　[商用授权](COMMERCIAL.md)
+[动手编译](CONTRIBUTING.md)　·　[目前卡在哪里](CHALLENGES.md)　·　[一起优化 · 协作帖](https://github.com/genanki/WispFerry/issues/2)　·　[商用授权](COMMERCIAL.md)
 
 ![WispFerry Beta 游戏库界面预览，选中辐射 4 后可以开始游戏或加入收藏](media/library.jpg)
 
