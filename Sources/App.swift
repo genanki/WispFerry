@@ -6,7 +6,7 @@ struct LibraryView: View {
     @ObservedObject var model: LibraryModel
     var body: some View {
         VStack(spacing:0) {
-            if model.steam {
+            if model.engineReady && model.steam {
                 GeometryReader { size in
                     let side = min(256,max(210,size.size.width*0.218))
                     HStack(alignment:.top,spacing:0) {
@@ -122,6 +122,7 @@ struct LibraryView: View {
     var body: some Scene {
         Window(Edition.name, id:"main") {
             LibraryView(model:model).task {
+                await model.prepareRuntime()
                 while !Task.isCancelled {
                     await model.refresh(periodic:true)
                     do {try await Task.sleep(for:.seconds(4))} catch {break}
@@ -138,11 +139,11 @@ struct LibraryView: View {
         .commands {
             CommandGroup(replacing:.newItem) {
                 Button("从 Steam 安装游戏"){model.run(.library)}
-                    .keyboardShortcut("n").disabled(!model.steam || model.busy)
+                    .keyboardShortcut("n").disabled(!model.engineReady || !model.steam || model.busy)
             }
             CommandGroup(replacing:.appSettings) {
                 Button("Steam 设置…"){model.controls=true}
-                    .keyboardShortcut(",").disabled(!model.steam || model.busy || showingComponents)
+                    .keyboardShortcut(",").disabled(!model.engineReady || !model.steam || model.busy || showingComponents)
             }
             CommandGroup(after:.toolbar) {
                 Button("游戏库"){model.navigate(.library)}.keyboardShortcut("1")
@@ -156,13 +157,15 @@ struct LibraryView: View {
                 Button("刷新游戏库"){Task{await model.refresh(reloadArt:true)}}.keyboardShortcut("r")
             }
             CommandMenu("游戏") {
+                Button("试运行 Windows 扫雷"){model.playDemo()}.disabled(!model.engineReady || model.busy)
+                Divider()
                 Button("启动所选游戏"){if let game=model.featured {model.play(game)}}
                     .keyboardShortcut(.return,modifiers:.command)
-                    .disabled(!model.steam || model.busy || model.featured?.ready != true || model.section == .tools)
+                    .disabled(!model.engineReady || !model.steam || model.busy || model.featured?.ready != true || model.section == .tools)
                 Divider()
-                Button("打开 Steam"){model.run(.open)}.disabled(!model.steam || model.busy)
-                Button("查看下载"){model.run(.downloads)}.disabled(!model.steam || model.busy)
-                Button("退出 Steam"){model.quitSteam()}.disabled(!model.steam || model.busy)
+                Button("打开 Steam"){model.run(.open)}.disabled(!model.engineReady || !model.steam || model.busy)
+                Button("查看下载"){model.run(.downloads)}.disabled(!model.engineReady || !model.steam || model.busy)
+                Button("退出 Steam"){model.quitSteam()}.disabled(!model.engineReady || !model.steam || model.busy)
             }
         }
     }

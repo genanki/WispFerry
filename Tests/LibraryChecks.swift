@@ -16,6 +16,21 @@ extension SessionChecks {
         try fm.createDirectory(at: root, withIntermediateDirectories: false)
         defer { try? fm.removeItem(at: root) }
 
+        let steamRoot = root.appendingPathComponent("WispFerry Community/Steam")
+        let engine = CommunityRuntime.folder(for: steamRoot)
+        expect(engine.path == root.path + "/WispFerry Community/Runtimes/mach9-\(CommunityRuntime.version)-arm64",
+               "the community runtime lives outside the writable game prefix")
+        try fm.createDirectory(at: engine, withIntermediateDirectories: true)
+        expect(!CommunityRuntime.valid(engine), "an empty runtime is never marked ready")
+        let archive = root.appendingPathComponent("incomplete.tar.xz")
+        try Data("truncated".utf8).write(to: archive)
+        expect((try? CommunityRuntime.validateArchive(archive)) == nil,
+               "a truncated runtime download is rejected before extraction")
+        let options = GameOptions.defaults(for: Game.wukongBenchmark)
+        expect(!options.needsSeparateSession(Game.wukongBenchmark) &&
+               options.renderer(for: Game.wukongBenchmark) == .standard,
+               "the community build selects only the installed runtime")
+
         let library = Library(steam: root)
         try fm.createDirectory(at: library.common("Example"), withIntermediateDirectories: true)
         let file = library.apps.appendingPathComponent("appmanifest_42.acf")

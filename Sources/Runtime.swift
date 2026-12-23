@@ -11,7 +11,7 @@ enum Edition {
 
 enum GameMemory {
     static let setting = "Steam.emergencyMemory"
-    static var requestedPolicy:String {UserDefaults.standard.bool(forKey:setting) ? "guard":"warn"}
+    static var requestedPolicy:String {"warn"}
 
     static func pressure() -> Int32? {
         var level:Int32 = 0
@@ -82,8 +82,9 @@ struct Runtime: Sendable {
     static var installed: Runtime {
         let home = Disk.fm.homeDirectoryForCurrentUser
         let resources = Bundle.main.resourceURL!
-        return Runtime(base:home, root:home.appendingPathComponent("Library/Application Support/\(Edition.storageName)/Steam"),
-                       engine:resources.appendingPathComponent("mach"),
+        let community = home.appendingPathComponent("Library/Application Support/\(Edition.storageName)/Steam")
+        return Runtime(base:home, root:community,
+                       engine:CommunityRuntime.folder(for: community),
                        policy:resources.appendingPathComponent("Steam.sb"))
     }
     var prefix: URL {root.appendingPathComponent(x64 == nil ? "prefix":"prefix-x64")}
@@ -376,7 +377,7 @@ struct Runtime: Sendable {
         try prepare(options:options,reusing:reusable)
         // send() still verifies Valve's client, the loaded engine and the
         // same live processes after preparation. A changed PID cancels play.
-        var idle = liveGameClient == nil ? try waitForIdle(seconds:0.55) : false
+        var idle = liveGameClient == nil ? try !isActive() : false
         if appleOwner != nil && liveGameClient==nil && !idle {throw SteamQuitRequest.changed}
         switch action {
         case .install, .repair:

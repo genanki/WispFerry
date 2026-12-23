@@ -10,7 +10,6 @@ struct ControlPanel: View {
     @ObservedObject var model: LibraryModel
     @Environment(\.dismiss) private var dismiss
     @State var scale: ScreenMode
-    @AppStorage(GameMemory.setting) private var emergencyMemory = false
     @State private var confirmation: Confirmation?
     var body: some View {
         VStack(alignment:.leading,spacing:18) {
@@ -28,18 +27,6 @@ struct ControlPanel: View {
                             .labelsHidden().toggleStyle(.switch).disabled(model.busy)
                     }
                     Text("在使用 Metal 的游戏右上角显示 FPS，下次启动游戏时生效。可在 Steam 的「游戏中」设置里关闭原有的性能监视器。")
-                        .foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
-                }.padding(10)
-            }
-            GroupBox {
-                VStack(alignment:.leading,spacing:8) {
-                    HStack {
-                        Label("紧急内存保护",systemImage:"memorychip")
-                        Spacer()
-                        Toggle("紧急内存保护",isOn:$emergencyMemory)
-                            .labelsHidden().toggleStyle(.switch).disabled(model.busy)
-                    }
-                    Text("内存紧张时提醒保存。开启后，若游戏持续占用大量内存并危及系统，游戏会自动退出，未保存的进度可能丢失。更改在下次打开 Windows Steam 时生效。")
                         .foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                 }.padding(10)
             }

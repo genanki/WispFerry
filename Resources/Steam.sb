@@ -1,0 +1,17 @@
+(version 1)
+; Limit writes to this Steam installation and Wine/Metal runtime state.
+; Steam needs networking for updates, sign-in, downloads and multiplayer.
+(allow default)
+(deny file-write*)
+(allow file-write* (subpath (param "ROOT")) (subpath (param "CACHE"))
+    (subpath (param "SOCKETS")) (subpath "/dev") (subpath "/private/var/db/diagnostics"))
+(deny file-read-data (subpath "/Users") (subpath "/Volumes") (subpath (param "USER_HOME")))
+(allow file-read-data file-map-executable (subpath (param "ROOT")) (subpath (param "ENGINE")))
+; Each Windows system keeps its own registry, profile, settings and saves.
+; The Valve client and its downloaded library are the sole shared subtree.
+(deny file-read-data file-map-executable file-write* (subpath (param "PEER")))
+(deny file-read-data file-map-executable file-write*
+    (subpath (string-append (param "ROOT") "/large-images")))
+(allow file-read-data file-map-executable file-write* (subpath (param "SHARED")))
+(deny process-exec (subpath "/Users") (subpath "/Volumes") (subpath (param "USER_HOME")))
+(allow process-exec (subpath (param "ENGINE")))

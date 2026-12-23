@@ -168,13 +168,7 @@ extension Runtime {
         return selecting(p.needsSeparateSession(id) ? X64Session(id:id,options:p,showFPS:showFPS):nil,
                          large:p.largeImages==true)
     }
-    var systems:[Runtime] {
-        let compat=X64Session(id:Game.wukongBenchmark,options:.defaults(for:Game.wukongBenchmark))
-        var list=[selecting(nil),selecting(compat,legacy:true)]
-        if Disk.exists(bundledRosetta) {list.append(selecting(compat))}
-        if Disk.exists(bundledLarge) {list.append(selecting(compat,large:true))}
-        return list
-    }
+    var systems:[Runtime] { [selecting(nil)] }
     func matches(_ other:Runtime) -> Bool {
         prefix.path==other.prefix.path && x64==other.x64
     }

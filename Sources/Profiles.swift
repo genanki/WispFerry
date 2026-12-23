@@ -146,16 +146,9 @@ struct GameOptions: Codable, Equatable, Sendable {
             graphics = newValue == .dx12Metal3 ? .metal3:.direct
         }
     }
-    func needsSeparateSession(_ id:UInt32) -> Bool {
-        if id == Game.wukongBenchmark {return true}
-        return id != Game.fallout && x64 == true
-    }
-    func renderer(for id:UInt32) -> GraphicsMode {
-        if needsSeparateSession(id) {return graphics == .metal3 ? .metal3 : .direct}
-        if recovery == .metal3 {return .metal3}
-        if recovery == .vulkan12 {return .standard}
-        return (graphics ?? .automatic).resolved(for:id)
-    }
+    // Only the unmodified ARM64 release is installed by Community.
+    func needsSeparateSession(_ id:UInt32) -> Bool { false }
+    func renderer(for id:UInt32) -> GraphicsMode { .standard }
     static func defaults(for id: UInt32) -> Self {
         id == Game.fallout ? Self(hud:false, fps:.game, cursorInput:true, recoverPointer:true) :
             Self(hud:false, fps:.game)

@@ -1,4 +1,4 @@
-name: 内测体验反馈 · Beta feedback
+name: 社区版反馈 · Beta feedback
 description: 记录游戏实际运行到了哪一步。Share your playtest experience.
 title: "[反馈] "
 body:
@@ -11,8 +11,8 @@ body:
   - type: input
     id: game
     attributes:
-      label: 游戏名或 Steam 商店链接 · Game or Steam store URL
-      placeholder: Fallout 4
+      label: 游戏名或出问题的安装步骤 · Game or setup step
+      placeholder: 运行环境下载 / Windows 扫雷 / Fallout 4
     validations:
       required: true
   - type: input
@@ -26,13 +26,14 @@ body:
     id: version
     attributes:
       label: WispFerry 版本 · WispFerry version
-      placeholder: WispFerry Beta 0.32.3
+      placeholder: WispFerry Community 0.1.0
   - type: dropdown
     id: progress
     attributes:
       label: 运行到了哪一步？ · How far did you get?
       options:
-        - 安装中 · Installing
+        - 自动安装运行环境 · Runtime setup
+        - 安装或登录 Steam · Steam setup or sign-in
         - 启动器 · Launcher
         - 主菜单 · Main menu
         - 加载存档或过场 · Loading or cutscene

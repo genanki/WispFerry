@@ -12,20 +12,29 @@ cd WispFerry
 make test
 make preview
 make build
+make package
 ```
 
 | 命令 | 应当看到什么 |
 | --- | --- |
-| `make test` | 先检查游戏库、下载和云存档、内存、图形失败分类、会话状态，再用模拟请求验证界面。首次公开版本合计 37 行 PASS。 |
+| `make test` | 先检查游戏库、下载和云存档、内存、图形失败分类、会话状态，再用模拟请求验证界面。社区版 0.1.0 共 41 项检查。 |
 | `make preview` | 用虚构的本地库数据渲染 `.build/preview-library.jpg` 和 `.build/preview-transfer.jpg`。 |
 | `make build` | 生成 `.build/WispFerry`，用于验证启动器能够编译和链接。 |
+| `make package` | 用系统 Python 3 和 macOS 工具生成 `.build/WispFerry Community.app`、DMG 和 SHA-256 校验文件。 |
 
-启动器以 WispFerry Beta 0.32.3 为基础，使用独立的 Community 数据目录。仓库没有第三方兼容运行时、个人版适配器、游戏数据或可安装的应用包。编译通过不代表能启动 Windows 游戏。测试不会调用真实的 Steam 启动、卸载或退出命令。仅做状态测试时可运行 `make .build/check-session && .build/check-session`。
+仅跑状态测试可用 `make .build/check-session && .build/check-session`。离线测试不会调用真实的 Steam 启动、卸载或退出命令。
+
+## 在本机验证安装
+
+运行 `open ".build/WispFerry Community.app"`。首次启动会联网获取并核对 [Mach9](https://github.com/athei/mach9/releases/tag/v0.4.0)。等待「Windows 运行环境已就绪」，点「试运行 Windows 扫雷」。关闭扫雷，确认能回到启动器，再按需安装 Steam。不要单独运行缺少资源文件的裸可执行文件。
+
+从源码构建的应用和下载版共用社区版目录。做全新安装测试可以用单独的 macOS 测试用户。请保留原有游戏、存档和登录目录。不要在 PR 里提交生成的 DMG。
 
 ## 从哪里改
 
 | 想改什么 | 代码 | 先跑哪个测试 |
 | --- | --- | --- |
+| 自动安装、文件校验、重试 | [CommunityRuntime.swift](Sources/CommunityRuntime.swift) · [SetupView.swift](Sources/SetupView.swift) | [LibraryChecks.swift](Tests/LibraryChecks.swift) |
 | 安装清单、下载阶段、云存档 | [Library.swift](Sources/Library.swift) | [LibraryChecks.swift](Tests/LibraryChecks.swift) |
 | 启动请求去重、窗口状态和预览 | [Model.swift](Sources/Model.swift) · [App.swift](Sources/App.swift) | [Preview.swift](Tests/Preview.swift) |
 | 游戏退出、第三方启动器残留 | [SessionState.swift](Labs/SessionState.swift) | [SessionChecks.swift](Tests/SessionChecks.swift) |
@@ -42,6 +51,6 @@ make build
 
 ## English
 
-Run the three commands above on an Apple silicon Mac with a matching SDK. The UI checks require a graphical login. The tests use fixtures, with no Steam account or game installation required. The build produces a launcher executable only. Third-party runtimes and a packaged app are outside this release.
+Run the commands above on an Apple silicon Mac with a matching SDK. The UI checks require a graphical login. The tests use fixtures, with no Steam account or game installation required. Run `make package` to build the application and disk image. Launch the .app for the first-run download and Minesweeper test. Local builds share data with other Community builds.
 
 Start with [current problems](CHALLENGES.md), add a minimal regression test, and describe what changed in the PR. Use synthetic logs. Retain the same quality settings in performance comparisons. You retain rights to your contribution and submit it under the [repository license](LICENSE). Commercial rights beyond that license require a separate agreement with the relevant rights holders.

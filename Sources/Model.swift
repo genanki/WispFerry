@@ -129,6 +129,54 @@ enum LibraryLayout: String, CaseIterable { case covers, list }
 @MainActor
 final class LibraryModel: ObservableObject {
     private(set) var runtime: Runtime
+    #if TESTING
+    @Published var engineReady = true
+    #else
+    @Published var engineReady = false
+    #endif
+    @Published var engineError: String?
+    @Published var setupStatus = "正在检查本地运行环境…"
+
+    func prepareRuntime() async {
+        guard !engineReady, !busy else { return }
+        busy = true
+        engineError = nil
+        defer { busy = false }
+        do {
+            let rt = runtime
+            try await CommunityRuntime.install(for: rt) { message in
+                await MainActor.run { self.setupStatus = message }
+            }
+            engineReady = true
+            steam = runtime.present
+        } catch {
+            engineError = error.localizedDescription
+        }
+    }
+
+    func playDemo() {
+        guard !busy, engineReady else { return }
+        busy = true
+        notice = "正在启动 Windows 扫雷，首次初始化需要一点时间…"
+        let rt = runtime
+        Task {
+            defer { busy = false }
+            do {
+                try await Task.detached(priority:.userInitiated) {
+                    let game = try rt.demoGame()
+                    game.waitUntilExit()
+                    guard game.terminationStatus == 0 else {
+                        throw SteamError.message("扫雷未能正常运行，请检查社区版运行环境。")
+                    }
+                    _ = try rt.waitForIdle(seconds: 20)
+                }.value
+                notice = "扫雷已退出，可以继续安装或打开 Steam。"
+            } catch {
+                notice = ""
+                problem = error.localizedDescription
+            }
+        }
+    }
     let art: SteamArtwork
     @Published private(set) var artVersion = 0
     @Published private(set) var scanned = false
@@ -176,7 +224,6 @@ final class LibraryModel: ObservableObject {
     private var pending: (id:UInt32,until:TimeInterval)?
     private var recent: (action:Runtime.Action,until:TimeInterval)?
     @Published var quitWarning:SteamQuitWarning?
-    private var memoryNotification:Int32 = 0
     #if TESTING
     var testAction: ((Runtime.Action) -> Void)?
     func finishPreviewScan() {scanned=true}
@@ -236,17 +283,6 @@ final class LibraryModel: ObservableObject {
         steam = self.runtime.present
         screen = ScreenMode(rawValue:d.string(forKey:"Steam.scale") ?? "") ?? .auto
         selection = UInt32(exactly: d.integer(forKey:"Steam.selection"))
-        #if !TESTING
-        // Advisory only. Notifications cannot trigger an action on any process.
-        notify_register_dispatch("local.winbridge.memory.emergency",&memoryNotification,.main) { [weak self] _ in
-            Task { @MainActor in
-                self?.notice = "内存持续紧张，游戏已触发紧急退出保护。请等内存压力恢复后再启动。"
-            }
-        }
-        #endif
-    }
-    deinit {
-        if memoryNotification != 0 {notify_cancel(memoryNotification)}
     }
     func quitSteam(confirmed:SteamQuitWarning?=nil) {
         guard !busy,pendingUninstall==nil,switchRequest==nil else {return}
@@ -363,7 +399,7 @@ final class LibraryModel: ObservableObject {
         }
     }
     func refresh(reloadArt:Bool=false,periodic:Bool=false) async {
-        guard !scanning, !busy else {return}
+        guard engineReady, !scanning, !busy else {return}
         let background=periodic && !reloadArt && !NSRunningApplication.current.isActive &&
             pending==nil && uninstallWatch==nil
         let previousWatch=background ? playback:nil
@@ -440,7 +476,7 @@ final class LibraryModel: ObservableObject {
         if !found {prepared = nil}
     }
     func run(_ action:Runtime.Action, scale:ScreenMode? = nil, standard:Bool=false, confirmed:SessionChange?=nil) {
-        guard !busy,pendingUninstall==nil else {return}
+        guard engineReady,!busy,pendingUninstall==nil else {return}
         uninstallBackup=nil
         let now=ProcessInfo.processInfo.systemUptime
         if let recent, recent.action==action && recent.until>now {return}
